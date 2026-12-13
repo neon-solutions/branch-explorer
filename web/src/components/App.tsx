@@ -18,7 +18,7 @@ export function App() {
 
   const branchesQuery = useQuery({ queryKey: ['branches'], queryFn: api.branches });
   const trunkId = branchesQuery.data?.trunkId;
-  const selectedId = b ?? trunkId;
+  const selectedId = branchesQuery.data?.branches.find((branch) => branch.id === b)?.id ?? trunkId;
 
   const panelQuery = useQuery({
     queryKey: ['panel', selectedId],
@@ -142,6 +142,9 @@ export function App() {
             Branches{' '}
             <span className="count">{branchesQuery.data?.branches.length ?? 0}</span>
           </h2>
+          {b && selectedId && b !== selectedId && (
+            <p role="status">That branch is unavailable. Showing the trunk.</p>
+          )}
           {branchesQuery.isLoading ? (
             <TreeSkeleton />
           ) : branchesQuery.isError ? (

@@ -1,7 +1,8 @@
 # Neon Branch Explorer
 
-A full-stack demo of the **Neon platform's superpower**: branching forks your
-Postgres database *and* your object storage together, instantly.
+[Open Branch Explorer](https://branch-explorer.vercel.app/), fork a branch,
+then add a widget and a file. Switch back to the parent to compare its Postgres
+rows and stored objects with the fork.
 
 It's split into two pieces:
 
@@ -18,7 +19,7 @@ Browser ──► Vercel (TanStack Router SPA)
                  │  fetch + <img>  (CORS)
                  ▼
             Neon Function (Hono JSON API)
-                 ├─ Neon API (staging)        branches: list / fork / kill, connection URIs
+                 ├─ Neon API                  branches: list / fork / kill, connection URIs
                  ├─ console storage endpoints  buckets / objects / presign / download proxy
                  ├─ @neondatabase/serverless   per-branch table rows
                  └─ Neon AI Gateway            image generation
@@ -51,19 +52,38 @@ branch-explorer/
     └── vercel.json
 ```
 
-## Run the API (Neon staging)
+## Deploy the API
 
-This demo talks to the **staging** console (`console-stage.neon.build`), not
-production. Point the CLI at staging with `NEON_API_HOST` and a staging API key.
+Use a dedicated demo project in `aws-us-east-2`. Anyone with the Function URL
+can edit rows, drop tables, delete files, create forks and generate images at
+your expense. Use synthetic data and an API key scoped to this project.
 
 ```bash
-npm install
-NEON_API_HOST=https://console-stage.neon.build/api/v2 neon link --agent
-NEON_API_HOST=https://console-stage.neon.build/api/v2 neon dev
-NEON_API_HOST=https://console-stage.neon.build/api/v2 neon deploy
+npm ci
+neon link --project-id <project-id> --branch main --no-env-pull
+neon branches list
+neon psql main -- -v ON_ERROR_STOP=1 -f seed.sql
 ```
 
-Set `TARGET_PROJECT_ID` / `TRUNK_BRANCH_ID` to point at your seeded demo project.
+Set `NEON_API_KEY`, `TARGET_PROJECT_ID` and `TRUNK_BRANCH_ID` (the ID of
+`main`) in `.env.prod`. For staging, also set `NEON_API_BASE` to the staging
+API URL. Deploy with the Neon CLI (9.2 or later):
+
+```bash
+neon deploy --env .env.prod --no-env-pull
+neon buckets object put assets/seed.sql --branch main --file seed.sql --content-type text/plain
+```
+
+Rerun the SQL to recreate missing tables or refill empty ones. To free branch
+slots, use **Kill** on your own finished forks, starting with their children.
+
+To test against a seeded deployment, run the following with Node 22 or later.
+The test creates a temporary fork, generates one image, checks file and row
+changes, drops `notes` on the fork and deletes the fork.
+
+```bash
+VITE_API_BASE=https://<function-host> TARGET_PROJECT_ID=<project-id> node --test test/fork.mjs
+```
 
 ## Run the Web SPA
 

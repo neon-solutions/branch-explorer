@@ -1,6 +1,7 @@
 node_modules
 .neon
 .env.local
+.env.prod
 .env
 dist
 .DS_Store

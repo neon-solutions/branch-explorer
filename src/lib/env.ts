@@ -1,7 +1,5 @@
 export interface AppEnv {
-  /** Neon API key (staging). */
   apiKey: string;
-  /** Neon API base, e.g. https://console-stage.neon.build/api/v2 */
   apiBase: string;
   /** The project whose branches we manage. */
   projectId: string;
